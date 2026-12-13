@@ -1,0 +1,15 @@
+# Dataset (download from Kaggle, see README)
+*.csv
+
+# Python
+.venv/
+__pycache__/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml
