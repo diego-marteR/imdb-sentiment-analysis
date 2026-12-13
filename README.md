@@ -4,7 +4,7 @@
 
 Binary sentiment classification (positive / negative) of English movie reviews from the **IMDB 50K Movie Reviews** dataset, using classical NLP and Machine Learning. The notebook (in Spanish) covers EDA, preprocessing, model comparison, word embeddings, interpretability and error analysis. A Streamlit app serves the final model.
 
-**Live demo:** _add your Streamlit Community Cloud URL here_
+**Live demo:** https://imdb-sentiment-diego-marter.streamlit.app/
 
 ## Final model
 

@@ -4,7 +4,7 @@
 
 Clasificación binaria de sentimiento (positivo / negativo) de reseñas de películas en inglés del dataset **IMDB 50K Movie Reviews**, con técnicas clásicas de NLP y Machine Learning. El notebook recorre EDA, preprocesamiento, comparación de modelos, embeddings, interpretabilidad y análisis de errores. El modelo final se sirve en una app de Streamlit.
 
-**Demo:** _añade aquí la URL de Streamlit Community Cloud_
+**Demo:** https://imdb-sentiment-diego-marter.streamlit.app/
 
 ## Modelo final
 
