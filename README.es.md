@@ -39,6 +39,21 @@ Todas las filas usan el mismo split train/test. El notebook genera esta tabla po
 - **Logistic Regression y Linear SVM están prácticamente empatados.** La diferencia es de unos 0.3 pp de F1 y ninguno se inclina hacia una clase. Logistic Regression tiene menor brecha train-test (≈3 pp frente a ≈7 pp) y da probabilidades.
 - **Learning curve del pipeline final.** Accuracy en validación cruzada de 0.897 frente a 0.927 en entrenamiento (brecha ≈3 pp), y la curva de validación sigue subiendo ligeramente con más datos.
 - **Las negaciones son la principal limitación.** En *"This movie is not bad"* el bigrama `not bad` recibe peso positivo, pero no compensa el peso muy negativo del unigrama `bad`. Solo 3 de 20 predicciones (4 modelos × 5 frases con negación) fueron correctas. Es una limitación de los modelos bag-of-words, que suman pesos de palabras independientes. Promediar vectores Word2Vec tampoco lo resuelve.
+- **¿El modelo o los datos?** El dataset solo contiene reseñas con nota 1–4 (negativas) o 7–10 (positivas); las notas 5–6 están excluidas. Sobre el dataset sin duplicados (49.582 reseñas):
+
+  | Reseñas que contienen | Reseñas | % positivas |
+  |---|---:|---:|
+  | bad | 11.667 | 25,26% |
+  | not bad | 280 | 35,71% |
+  | good negado | 1.006 | 22,47% |
+
+  "Not bad" aparece sobre todo en reseñas negativas, así que el modelo lo aprendió como menos negativo que "bad", no como positivo. El recuento de good negado depende mucho de la definición; aquí son las reseñas cuyo texto en minúsculas cumple:
+
+  ```
+  (?:\bnot|n't)\s+(?:very\s+|that\s+|so\s+|a\s+|really\s+|too\s+)?good\b
+  ```
+
+  El notebook calcula esta tabla al final de la sección 9, y la app usa la misma expresión regular.
 
 ## Estructura del repositorio
 
@@ -48,6 +63,8 @@ Todas las filas usan el mismo split train/test. El notebook genera esta tabla po
 ├── modelo_final_lr.pkl                # Logistic Regression entrenada
 ├── vectorizer_tfidf_final.pkl         # vectorizador TF-IDF ajustado
 ├── requirements.txt
+├── .streamlit/config.toml             # tema de Streamlit (claro)
+├── .gitignore
 ├── README.md / README.es.md
 ```
 
@@ -64,7 +81,7 @@ Fuente original: Maas et al. (2011), *Learning Word Vectors for Sentiment Analys
 Probado con Python 3.13. `scikit-learn` está fijado en la 1.6.1, la versión con la que se guardaron los `.pkl`. Con otras versiones pueden no cargar o dar resultados distintos.
 
 ```bash
-python -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```

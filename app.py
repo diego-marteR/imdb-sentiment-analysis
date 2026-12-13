@@ -44,13 +44,15 @@ EXPECTED = {text: exp for _, text, exp in EXAMPLES.values()}
 SPECIAL_NOTE = {"This movie is not bad.": "lukewarm",
                 "It wasn't great, but it wasn't terrible either.": "mixed"}
 NOT_BAD = NEGATION_EXAMPLES["not_bad"][1]
+ISNT_BAD = NEGATION_EXAMPLES["isnt_bad"][1]
 WONDERFUL = CLEAR_EXAMPLES["pos"][1]
-CORPUS_ARTIFACTS = ["today", "especially", "10"]
+CORPUS_ARTIFACTS = ["today", "especially"]
 
 NEGATION_RE = re.compile(r"\b(?:not|no|never|nor|cannot)\b|\w+n['’]t\b", re.IGNORECASE)
 
 # ---------------------------------------------------------------- figures from the notebook
-# Test set, final model (rows: actual, columns: predicted; order negative, positive).
+# Saved model on the test split (notebook, section 10). Rows: actual, columns: predicted;
+# order negative, positive.
 CONFUSION = [[4381, 559], [421, 4556]]
 METRICS = {"Accuracy": 0.9012, "Precision": 0.8907, "Recall": 0.9154, "F1": 0.9029}
 
@@ -80,10 +82,10 @@ NEGATION_TEST = [
 ]
 NEGATION_MODELS = ["NB", "LR", "SVM", "RF"]
 
-# Reviews containing each phrase, deduplicated dataset (49,582 reviews), lowercased text:
-#   bad          r"\bbad\b"
-#   not bad      r"\bnot bad\b"
-#   negated good r"(?:\bnot|n't)\s+(?:very\s+|that\s+|so\s+|a\s+|really\s+|too\s+)?good\b"
+# Reviews containing each phrase and % positive (notebook, end of section 9, "¿El modelo o los
+# datos?"), deduplicated dataset (49,582 reviews), lowercased text. "bad" is r"\bbad\b",
+# "not bad" is r"\bnot bad\b"; the notebook uses this exact string for negated "good":
+NEGATED_GOOD_RE = r"(?:\bnot|n't)\s+(?:very\s+|that\s+|so\s+|a\s+|really\s+|too\s+)?good\b"
 PHRASES = [("bad", 11667, 25.26), ("not bad", 280, 35.71), ("negated_good", 1006, 22.47)]
 
 TEXTS = {
@@ -129,8 +131,8 @@ TEXTS = {
         "text_kind": {"raw": "raw", "cleaned": "cleaned", "lemmatized": "lemmatized"},
         "mean": "mean",
         "top_pos": "20 most positive features", "top_neg": "20 most negative features",
-        "artifacts": "\"today\" ({}), \"especially\" ({}) and \"10\" ({}) rank high because of "
-                     "correlations in the corpus, not because of their meaning.",
+        "artifacts": "\"today\" ({}) and \"especially\" ({}) rank high because of correlations in "
+                     "the corpus, not because of their meaning.",
         "lim_intro": "Bag-of-words models add up independent word weights, so they cannot tell what "
                      "a negation applies to. In the notebook's negation test, 3 of 20 predictions "
                      "were correct (4 models × 5 sentences; Naive Bayes, Logistic Regression, "
@@ -145,6 +147,9 @@ TEXTS = {
         "breakdown": "Breakdown of \"This movie is not bad.\"",
         "breakdown_note": "The coefficient of \"bad\" ({}) is much larger in magnitude than that of "
                           "\"not bad\" ({}).",
+        "not_bad_label": "In the notebook test, \"not bad\" was labelled positive; the demo treats "
+                         "it as ambiguous (5–6/10).",
+        "regex_note": "Negated good = reviews matching `{}` (lowercased text).",
         "confidence": "The model is more confident when it gets \"{}\" wrong ({}% negative) than "
                       "when it gets \"{}\" right ({}% positive).",
         "model_or_data": "Model or data?",
@@ -207,8 +212,8 @@ TEXTS = {
         "text_kind": {"raw": "original", "cleaned": "limpio", "lemmatized": "lematizado"},
         "mean": "media",
         "top_pos": "20 features más positivas", "top_neg": "20 features más negativas",
-        "artifacts": "\"today\" ({}), \"especially\" ({}) y \"10\" ({}) aparecen arriba por "
-                     "correlaciones del corpus, no por su significado.",
+        "artifacts": "\"today\" ({}) y \"especially\" ({}) aparecen arriba por correlaciones del "
+                     "corpus, no por su significado.",
         "lim_intro": "Los modelos bag-of-words suman pesos de palabras independientes, así que no "
                      "saben a qué afecta una negación. En el test de negaciones del notebook "
                      "acertaron 3 de 20 predicciones (4 modelos × 5 frases; Naive Bayes, Logistic "
@@ -223,6 +228,9 @@ TEXTS = {
         "breakdown": "Desglose de \"This movie is not bad.\"",
         "breakdown_note": "El coeficiente de \"bad\" ({}) es mucho mayor en valor absoluto que el de "
                           "\"not bad\" ({}).",
+        "not_bad_label": "En el test del notebook, \"not bad\" se etiquetó como positiva; la demo "
+                         "lo trata como ambiguo (5–6/10).",
+        "regex_note": "Good negado = reseñas que cumplen `{}` (texto en minúsculas).",
         "confidence": "El modelo está más seguro cuando falla \"{}\" ({}% negativa) que cuando "
                       "acierta \"{}\" ({}% positiva).",
         "model_or_data": "¿El modelo o los datos?",
@@ -494,6 +502,7 @@ with tab_limits:
     st.table(pd.DataFrame(neg_rows, columns=[t["sentence"], t["expected_col"], *NEGATION_MODELS,
                                              t["n_correct"], t["app_model"]]), hide_index=True)
     st.caption(t["model_legend"])
+    st.caption(t["not_bad_label"])
     st.markdown(t["app_model_note"].format(app_correct))
 
     st.markdown(f"**{t['breakdown']}**")
@@ -505,13 +514,14 @@ with tab_limits:
     table(pd.DataFrame(nb_rows, columns=nb_cols), nb_cols[1:])
     st.markdown(t["breakdown_note"].format(fmt(coef[vocab["bad"]], 2, sign=True),
                                            fmt(coef[vocab["not bad"]], 2, sign=True)))
-    st.markdown(t["confidence"].format(NOT_BAD, fmt(probabilities(NOT_BAD)["negative"] * 100),
+    st.markdown(t["confidence"].format(ISNT_BAD, fmt(probabilities(ISNT_BAD)["negative"] * 100),
                                        WONDERFUL, fmt(probabilities(WONDERFUL)["positive"] * 100)))
 
     st.markdown(f"**{t['model_or_data']}**")
     phrase_rows = [(t["negated_good"] if p == "negated_good" else p, fmt(n, 0), fmt(pct) + "%")
                    for p, n, pct in PHRASES]
     table(pd.DataFrame(phrase_rows, columns=t["phrase_cols"]), t["phrase_cols"][1:])
+    st.caption(t["regex_note"].format(NEGATED_GOOD_RE))
     st.markdown(t["model_or_data_text"])
 
 with tab_notes:

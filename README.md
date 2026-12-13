@@ -39,6 +39,21 @@ All rows come from the same train/test split. The notebook builds this table in 
 - **Logistic Regression and Linear SVM are practically tied.** The gap is about 0.3 pp of F1, and neither leans towards one class. Logistic Regression has a smaller train-test gap (≈3 pp vs ≈7 pp) and gives probabilities.
 - **Learning curve of the final pipeline.** Cross-validated accuracy is 0.897 on validation vs 0.927 on training (≈3 pp gap), and validation accuracy is still slowly rising with more data.
 - **Negations are the main limitation.** In *"This movie is not bad"* the bigram `not bad` gets a positive weight, but it can't outweigh the very negative unigram `bad`. Only 3 of 20 predictions (4 models × 5 negation sentences) were correct. This comes from bag-of-words models, which add up independent word weights. Averaged Word2Vec vectors don't fix it either.
+- **Model or data?** The dataset only contains reviews rated 1–4 (negative) or 7–10 (positive); ratings 5–6 are excluded. On the deduplicated dataset (49,582 reviews):
+
+  | Reviews containing | Reviews | % positive |
+  |---|---:|---:|
+  | bad | 11,667 | 25.26% |
+  | not bad | 280 | 35.71% |
+  | negated good | 1,006 | 22.47% |
+
+  "Not bad" appears mostly in negative reviews, so the model learned it as less negative than "bad", not as positive. The count for negated good depends heavily on the definition; here it is reviews whose lowercased text matches:
+
+  ```
+  (?:\bnot|n't)\s+(?:very\s+|that\s+|so\s+|a\s+|really\s+|too\s+)?good\b
+  ```
+
+  The notebook computes this table at the end of section 9, and the app uses the same regular expression.
 
 ## Repository structure
 
@@ -48,6 +63,8 @@ All rows come from the same train/test split. The notebook builds this table in 
 ├── modelo_final_lr.pkl                # trained Logistic Regression
 ├── vectorizer_tfidf_final.pkl         # fitted TF-IDF vectorizer
 ├── requirements.txt
+├── .streamlit/config.toml             # Streamlit theme (light)
+├── .gitignore
 ├── README.md / README.es.md
 ```
 
@@ -64,7 +81,7 @@ Original source: Maas et al. (2011), *Learning Word Vectors for Sentiment Analys
 Tested with Python 3.13. `scikit-learn` is pinned to 1.6.1, the version used to save the `.pkl` files. Other versions may fail to load them or give different results.
 
 ```bash
-python -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
