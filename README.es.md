@@ -27,7 +27,7 @@ Todas las filas usan el mismo split train/test. El notebook genera esta tabla po
 | Logistic Regression | TF-IDF (1,1) | lematizado | 0.8927 | 0.8945 |
 | Linear SVM | TF-IDF (1,1) | lematizado | 0.8887 | 0.8897 |
 | Naive Bayes | TF-IDF (1,2) | lematizado | 0.8674 | 0.8696 |
-| Logistic Regression | Word2Vec (media, 100d) | lematizado | 0.8630 | 0.8645 |
+| Logistic Regression | Word2Vec (media, 100d) | lematizado | 0.8629 | 0.8643 |
 | Naive Bayes | TF-IDF (1,1) | lematizado | 0.8613 | 0.8620 |
 | Random Forest | TF-IDF (1,2) | lematizado | 0.8589 | 0.8597 |
 | Random Forest | TF-IDF (1,1) | lematizado | 0.8537 | 0.8543 |

@@ -65,7 +65,7 @@ COMPARISON = [
     ("Logistic Regression", "TF-IDF (1,1)", "lemmatized", 0.8927, 0.8945),
     ("Linear SVM", "TF-IDF (1,1)", "lemmatized", 0.8887, 0.8897),
     ("Naive Bayes", "TF-IDF (1,2)", "lemmatized", 0.8674, 0.8696),
-    ("Logistic Regression", "Word2Vec (mean, 100d)", "lemmatized", 0.8630, 0.8645),
+    ("Logistic Regression", "Word2Vec (mean, 100d)", "lemmatized", 0.8629, 0.8643),
     ("Naive Bayes", "TF-IDF (1,1)", "lemmatized", 0.8613, 0.8620),
     ("Random Forest", "TF-IDF (1,2)", "lemmatized", 0.8589, 0.8597),
     ("Random Forest", "TF-IDF (1,1)", "lemmatized", 0.8537, 0.8543),
